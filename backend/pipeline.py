@@ -27,9 +27,10 @@ def export_crops_parallel(
 ) -> list[str]:
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    start_idx = len(list(out_dir.glob(f"{prefix}_*.jpg"))) + 1
     tasks = [
         (image, poly, str(out_dir / f"{prefix}_{idx:03d}.jpg"), jpeg_quality, restore, prefix)
-        for idx, poly in enumerate(polygons, start=1)
+        for idx, poly in enumerate(polygons, start=start_idx)
     ]
     if len(tasks) <= 1:
         return [_process_single_crop(t) for t in tasks]

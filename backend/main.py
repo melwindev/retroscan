@@ -1,4 +1,6 @@
 import base64
+import io
+import zipfile
 import uuid
 from pathlib import Path
 
@@ -7,6 +9,7 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from backend.cv.segmenter import detect_photos
@@ -97,7 +100,27 @@ def export_photos(req: ExportRequest):
     safe_album = "".join(c for c in req.album_name if c.isalnum() or c in ("-", "_")) or "album"
     out_dir = Path("data/exported") / safe_album
     files = export_crops_parallel(image, req.polygons, out_dir, prefix=safe_album, restore=req.restore)
-    return {"count": len(files), "files": files}
+    total = len(list(out_dir.glob("*.jpg")))
+    return {"added": len(files), "total_in_album": total}
+
+
+@app.get("/api/album/{album_name}/zip")
+def download_album_zip(album_name: str):
+    safe_album = "".join(c for c in album_name if c.isalnum() or c in ("-", "_")) or "album"
+    out_dir = Path("data/exported") / safe_album
+    jpgs = sorted(out_dir.glob("*.jpg"))
+    if not jpgs:
+        raise HTTPException(status_code=404, detail="No photos saved in this album yet.")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for file_path in jpgs:
+            zf.write(file_path, arcname=file_path.name)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": f"attachment; filename=\"{safe_album}.zip\""},
+    )
 
 
 # Serve built React frontend if present (for single-container Docker / HF Spaces deployment)

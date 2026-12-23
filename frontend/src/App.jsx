@@ -11,6 +11,7 @@ export default function App() {
   const [dragging, setDragging] = useState(null); // { polyIdx, ptIdx }
   const [albumName, setAlbumName] = useState("album_01");
   const [restore, setRestore] = useState(true);
+  const [albumCount, setAlbumCount] = useState(0);
   const [status, setStatus] = useState("Ready. Trigger HP 516 scan or upload a test scan.");
   const [busy, setBusy] = useState(false);
 
@@ -138,7 +139,8 @@ export default function App() {
       });
       if (!res.ok) throw new Error((await res.json()).detail || "Export failed");
       const data = await res.json();
-      setStatus(`Exported ${data.count} JPEGs to data/exported/${albumName}/`);
+      setAlbumCount(data.total_in_album);
+      setStatus(`Saved +${data.added} photos! Album "${albumName}" now has ${data.total_in_album} photos. Swap photos & scan next page, or click Download ZIP.`);
     } catch (err) {
       setStatus(`Error: ${err.message}`);
     } finally {
@@ -230,8 +232,15 @@ export default function App() {
           />
           <label className="btn" style={{ display: "flex", alignItems: "center", gap: "6px" }}><input type="checkbox" checked={restore} onChange={(e) => setRestore(e.target.checked)} /> Restore Colors</label>
           <button className="btn success" onClick={handleExport} disabled={!scanId || polygons.length === 0 || busy}>
-            Export ({polygons.length})
+            Save Page (+{polygons.length})
           </button>
+          <a
+            className="btn primary"
+            href={`${API_BASE}/api/album/${encodeURIComponent(albumName || "album")}/zip`}
+            style={{ textDecoration: "none", pointerEvents: albumCount === 0 ? "none" : "auto", opacity: albumCount === 0 ? 0.45 : 1 }}
+          >
+            Download ZIP ({albumCount})
+          </a>
         </div>
       </header>
 
