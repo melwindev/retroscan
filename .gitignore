@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# RetroScan local data
+data/raw_scans/*
+data/exported/*
+*.tiff
+*.tif
+!data/raw_scans/.gitkeep
+!data/exported/.gitkeep
+
+# RetroScan local data
+data/raw_scans/*
+data/exported/*
+*.tiff
+*.tif
+!data/raw_scans/.gitkeep
+!data/exported/.gitkeep
