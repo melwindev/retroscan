@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #09090b;
+  color: #f4f4f5;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #18181b;
+  border-bottom: 1px solid #27272a;
+}
+.brand { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: #38bdf8; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #3f3f46;
+  background: #27272a;
+  color: #f4f4f5;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #3f3f46; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: #0284c7; border-color: #0284c7; }
+.btn.primary:hover:not(:disabled) { background: #0369a1; }
+.btn.success { background: #16a34a; border-color: #16a34a; }
+.btn.success:hover:not(:disabled) { background: #15803d; }
+.btn.danger { background: #dc2626; border-color: #dc2626; }
+.btn.danger:hover:not(:disabled) { background: #b91c1c; }
+.album-input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #3f3f46;
+  background: #09090b;
+  color: #f4f4f5;
+  width: 130px;
+}
+.status-bar {
+  padding: 8px 20px;
+  background: #111113;
+  border-bottom: 1px solid #27272a;
+  font-size: 0.85rem;
+  color: #a1a1aa;
+  font-family: monospace;
+}
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.scan-canvas {
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  cursor: crosshair;
+  max-width: 100%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.empty-state {
+  color: #71717a;
+  border: 1px dashed #3f3f46;
+  padding: 48px 32px;
+  border-radius: 10px;
+  text-align: center;
+}
