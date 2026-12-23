@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from backend.cv.segmenter import detect_photos
 from backend.pipeline import export_crops_parallel
-from backend.scanner import SaneScanner, ScannerError
+from backend.scanner import ScannerError, get_scanner
 
 app = FastAPI(title="RetroScan API")
 
@@ -71,7 +71,7 @@ def health():
 @app.post("/api/scan")
 def trigger_scan(dpi: int = 600):
     try:
-        scanner = SaneScanner()
+        scanner = get_scanner()
         image = scanner.scan_page(dpi=dpi)
     except ScannerError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
