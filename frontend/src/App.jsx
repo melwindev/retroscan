@@ -10,6 +10,7 @@ export default function App() {
   const [selectedPoly, setSelectedPoly] = useState(null);
   const [dragging, setDragging] = useState(null); // { polyIdx, ptIdx }
   const [albumName, setAlbumName] = useState("album_01");
+  const [restore, setRestore] = useState(true);
   const [status, setStatus] = useState("Ready. Trigger HP 516 scan or upload a test scan.");
   const [busy, setBusy] = useState(false);
 
@@ -133,7 +134,7 @@ export default function App() {
       const res = await fetch(`${API_BASE}/api/export`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scan_id: scanId, polygons, album_name: albumName }),
+        body: JSON.stringify({ scan_id: scanId, polygons, album_name: albumName, restore }),
       });
       if (!res.ok) throw new Error((await res.json()).detail || "Export failed");
       const data = await res.json();
@@ -227,6 +228,7 @@ export default function App() {
             onChange={(e) => setAlbumName(e.target.value)}
             placeholder="Album folder"
           />
+          <label className="btn" style={{ display: "flex", alignItems: "center", gap: "6px" }}><input type="checkbox" checked={restore} onChange={(e) => setRestore(e.target.checked)} /> Restore Colors</label>
           <button className="btn success" onClick={handleExport} disabled={!scanId || polygons.length === 0 || busy}>
             Export ({polygons.length})
           </button>

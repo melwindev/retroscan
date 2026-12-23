@@ -29,6 +29,7 @@ class ExportRequest(BaseModel):
     scan_id: str
     polygons: list[list[list[float]]]
     album_name: str = "album_01"
+    restore: bool = False
 
 
 def _make_preview_base64(image: np.ndarray, max_dim: int = 1200) -> str:
@@ -94,5 +95,5 @@ def export_photos(req: ExportRequest):
 
     safe_album = "".join(c for c in req.album_name if c.isalnum() or c in ("-", "_")) or "album"
     out_dir = Path("data/exported") / safe_album
-    files = export_crops_parallel(image, req.polygons, out_dir, prefix=safe_album)
+    files = export_crops_parallel(image, req.polygons, out_dir, prefix=safe_album, restore=req.restore)
     return {"count": len(files), "files": files}
