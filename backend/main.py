@@ -5,6 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -97,3 +98,9 @@ def export_photos(req: ExportRequest):
     out_dir = Path("data/exported") / safe_album
     files = export_crops_parallel(image, req.polygons, out_dir, prefix=safe_album, restore=req.restore)
     return {"count": len(files), "files": files}
+
+
+# Serve built React frontend if present (for single-container Docker / HF Spaces deployment)
+_frontend_dist = Path("frontend/dist")
+if _frontend_dist.exists():
+    app.mount("/", StaticFiles(directory=str(_frontend_dist), html=True), name="frontend")
